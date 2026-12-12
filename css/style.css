@@ -443,3 +443,11 @@ body.split #toolbar { max-width: calc(50vw - 16px); }
 
 /* elements injected into the pointer-transparent layers must still take clicks */
 .selbar, .wb-text, .inl, .cp-pop { pointer-events: auto; }
+
+/* ---- phone fixes: More dialog must fit the screen; gear hides while the graph panel is open ---- */
+#dialog{grid-template-columns:minmax(0,1fr)}
+#dialog .dg{width:min(440px,100%);min-width:0;max-width:100%;box-sizing:border-box;overflow-x:hidden}
+#dialog .dg *{min-width:0;max-width:100%;box-sizing:border-box}
+@media (max-width:700px){
+  #ws-graph:not(.collapsed) .cb.gear,#ws-graph:not(.collapsed) #g-gear{display:none}
+}
