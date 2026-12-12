@@ -622,7 +622,7 @@
     const range = (id, label, get, set) => h('label', { class: 'rg' }, label, h('input', { type: 'text', value: +get().toFixed(4), 'aria-label': label, onchange: (e) => { const v = parseFloat(e.target.value); if (isFinite(v)) { set(v); redraw(); } } }));
     const ang = h('div', { class: 'seg' }, [['rad', 'Radians'], ['deg', 'Degrees']].map(([id, l]) => h('button', { class: (G.set.deg === (id === 'deg') ? 'on' : ''), type: 'button', onclick: (e) => { G.set.deg = id === 'deg'; $$('button', ang).forEach((b) => b.classList.remove('on')); e.target.classList.add('on'); changed(false); } }, l)));
     const box = h('div', { id: 'g-settings', class: 'g-settings glass' },
-      h('div', { class: 'pop-head' }, h('span', { class: 'pop-title' }, 'GRAPH SETTINGS'), h('button', { class: 'pop-x', 'aria-label': 'Close', html: PX.icon('close', 18), onclick: () => box.remove() })),
+      h('div', { class: 'pop-head' }, h('span', { class: 'pop-title' }, 'GRAPH SETTINGS'), h('button', { class: 'pop-x', 'aria-label': 'Close', html: PX.icon('close', 40), onclick: () => box.remove() })),
       tog('Grid', 'grid'), tog('Minor grid', 'minor'), tog('Axis numbers', 'nums'), tog('Points of interest', 'poi'),
       h('div', { class: 'pop-lab' }, 'Angle unit'), ang,
       h('div', { class: 'pop-lab' }, 'Window'),

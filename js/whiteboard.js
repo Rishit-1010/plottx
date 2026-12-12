@@ -213,7 +213,8 @@
   const closeBtn = (cx, cy) => at(h('button', { class: 'pop-x', 'aria-label': 'Close', html: PX.icon('close', 40), onclick: closePopover }), { cx: cx || 180, cy: cy || 20, w: 18, h: 18 });
   /** colour swatches: ø20 dots, white tick on the active one, rainbow button opens the HSV picker */
   function swatches(list, get, set, cols, o) {
-    const wrap = at(h('div', { class: 'swatches', style: { gridTemplateColumns: `repeat(${cols}, 20px)` } }), o);
+    const wrap = h('div', { class: 'swatches' + (o ? '' : ' flow'), style: { gridTemplateColumns: `repeat(${cols || 9}, 20px)` } });
+    if (o) at(wrap, o);
     const paint = () => {
       wrap.innerHTML = '';
       list.forEach((c) => {
@@ -283,7 +284,7 @@
     const al = (k, icon, cx) => at(h('button', { class: 'tg al' + (T.align === k ? ' on' : ''), type: 'button', 'data-a': k, title: 'Align ' + k, html: PX.icon(icon, 12),
       onclick: () => { T.align = k; $$('.al', pop).forEach((x) => x.classList.toggle('on', x.dataset.a === k)); applyTextStyle(); } }), { cx, cy: 267, w: 50, h: 28 });
     pop.append(lab('TEXT', { l: 16, t: 17 }, 'ttl'), closeBtn(280, 20),
-      lab('Font', { l: 25, t: 41 }, 'md'), font, lab('Size:', { l: 195, t: 74 }, 'sm2'), size, spin(1, 72, 'spinUp'), spin(-1, 82, 'spinDown'),
+      lab('Font', { l: 25, t: 41 }, 'md'), font, lab('Size:', { l: 188, t: 74 }, 'sm2'), size, spin(1, 72, 'spinUp'), spin(-1, 82, 'spinDown'),
       lab('Colour', { l: 25, t: 106 }, 'md'), swatches(SHAPE_SWATCHES, () => T.color, (c) => { T.color = c; applyTextStyle(); }, 9, { l: 25, t: 132 }),
       lab('Styling', { l: 25, t: 161 }, 'md'),
       tog('b', 'bold', 'Bold', 45), tog('i', 'italic', 'Italic', 95), tog('u', 'underline', 'Underline', 145), tog('s', 'strike', 'Strikethrough', 195), tog('sh', 'shadow', 'Shadow', 245),
@@ -371,7 +372,7 @@
     const bb = selBox(); if (!bb) return;
     selBar = h('div', { class: 'selbar glass' },
       h('button', { title: 'Duplicate', html: PX.icon('duplicate', 18), onclick: duplicateSel }),
-      h('button', { title: 'Delete', html: PX.icon('trash', 18), onclick: deleteSel }));
+      h('button', { title: 'Delete', html: PX.icon('trash', 40), onclick: deleteSel }));
     layer.append(selBar); placeSelBar();
   }
   function placeSelBar() {
@@ -886,10 +887,10 @@
       const inp = h('input', { type: 'file', accept: 'image/*' });
       inp.onchange = () => { const f = inp.files[0]; if (!f) return; const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); bg.image = c.toDataURL('image/jpeg', 0.85); redraw(); PX.app.changed(); }; im.src = fr.result; }; fr.readAsDataURL(f); };
       inp.click();
-    } }, h('span', { html: PX.icon('image', 16) }), 'Upload image');
+    } }, h('span', { html: PX.icon('image', 32) }), 'Upload image');
     const clearImg = h('button', { class: 'dg-btn ghost', type: 'button', onclick: () => { bg.image = null; redraw(); PX.app.changed(); } }, 'Remove image');
 
-    const split = h('button', { class: 'dg-btn wide' + (PX.app.split ? ' on' : ''), type: 'button', onclick: () => { PX.app.setSplit(!PX.app.split); close(); } }, h('span', { html: PX.icon('chart', 18) }), PX.app.split ? 'Close split-screen' : 'Split with Graph Calculator');
+    const split = h('button', { class: 'dg-btn wide' + (PX.app.split ? ' on' : ''), type: 'button', onclick: () => { PX.app.setSplit(!PX.app.split); close(); } }, h('span', { html: PX.icon('chart', 36) }), PX.app.split ? 'Close split-screen' : 'Split with Graph Calculator');
 
     const utils = h('div', { class: 'dg-row' },
       h('button', { class: 'dg-btn', type: 'button', onclick: () => { B().view = { x: 0, y: 0, k: 1 }; redraw(); close(); } }, 'Reset view'),
@@ -898,7 +899,7 @@
 
     dlg.append(h('div', { class: 'dg-scrim', onclick: close }),
       h('div', { class: 'dg glass', role: 'dialog', 'aria-label': 'More' },
-        h('div', { class: 'pop-head' }, h('span', { class: 'pop-title' }, 'MORE'), h('button', { class: 'pop-x', 'aria-label': 'Close', html: PX.icon('close', 18), onclick: close })),
+        h('div', { class: 'pop-head' }, h('span', { class: 'pop-title' }, 'MORE'), h('button', { class: 'pop-x', 'aria-label': 'Close', html: PX.icon('close', 40), onclick: close })),
         section('Backdrop', h('div', { class: 'pop-lab' }, 'Colour'), colorRow, h('div', { class: 'pop-lab' }, 'Pattern'), pats, h('div', { class: 'pop-lab' }, 'Images'), presets, h('div', { class: 'dg-row' }, up, clearImg)),
         section('Split-screen', split),
         section('Smart tools', toggle('Smart ink', 'ink', 'Hold at the end of a stroke to snap lines, circles and polygons'), toggle('Stroke smoothing', 'smooth'), toggle('Snap to grid', 'grid', 'Shapes snap to a 20 px grid'), toggle('Alignment guides', 'guides', 'Magnetic guides while moving a selection')),

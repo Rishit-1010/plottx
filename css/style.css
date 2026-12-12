@@ -97,6 +97,7 @@ body.menu-open #scrim { opacity: 1; pointer-events: auto; }
 .pl.ttl { font-size: 12px; letter-spacing: 2.6px; font-weight: 600; }
 .pl.note { letter-spacing: 0; color: var(--mute); white-space: normal; font-size: 10px; line-height: 13px; }
 .swatches { display: grid; gap: 10px; }
+.swatches.flow { padding: 6px 18px; }
 .sw { width: 20px; height: 20px; border-radius: 50%; border: 0; display: grid; place-items: center; padding: 0; transition: transform .15s; }
 .sw:hover { transform: scale(1.12); }
 .sw { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5); } .sw.white { box-shadow: inset 0 0 0 1px #9a9cb8; }
@@ -116,7 +117,7 @@ body.menu-open #scrim { opacity: 1; pointer-events: auto; }
 .ebtn .ic { width: 18px; height: 18px; }
 .ebtn:hover { background: #f4f4fb; } .ebtn.on { background: #ececf8; }
 .sel { -webkit-appearance: none; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%23000455'/%3E%3C/svg%3E") no-repeat right 8px center; border: 1px solid #5b5fa0; border-radius: 6px; padding: 0 22px 0 8px; background: #fff; font-size: 12px; color: var(--navy); }
-.num { border: 1px solid #5b5fa0; text-align: left; padding-left: 9px !important; border-radius: 6px; text-align: center; font-size: 12px; background: #fff; padding: 0; -moz-appearance: textfield; }
+.num { border: 1px solid #5b5fa0; text-align: left; padding: 0 14px 0 6px !important; border-radius: 6px; text-align: center; font-size: 12px; background: #fff; padding: 0; -moz-appearance: textfield; }
 .num::-webkit-outer-spin-button, .num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .spin { display: grid; place-items: center; color: var(--navy); } .spin .ic { width: 8px; height: 8px; }
 .tg { border-radius: 7px; background: #fff; box-shadow: 0 0 0 1px #e3e4f1, 0 1px 3px rgba(0, 4, 85, .1); display: grid; place-items: center; color: #5a6283; transition: .15s; }
@@ -289,9 +290,9 @@ body.split #toolbar { max-width: calc(50vw - 16px); }
 .seg { display: flex; margin: 0 14px; background: rgba(0, 4, 85, .07); border-radius: 10px; padding: 3px; }
 .seg button { flex: 1; padding: 7px; border-radius: 8px; font-weight: 700; font-size: 13px; color: var(--mute); }
 .seg button.on { background: #fff; color: var(--navy); box-shadow: 0 1px 4px rgba(0, 4, 85, .2); }
-.rgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px 6px; }
+.rgs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 0 14px 6px; }
 .rg { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 700; color: var(--mute); }
-.rg input { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: #fff; min-width: 0; }
+.rg input { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: #fff; min-width: 0; }
 
 /* ================= Resistance Calculator (Frame.pdf … Frame-5.pdf, 1440 wide) ================= */
 #ws-resistor { overflow-y: auto; background: #f6f7fc; font-family: 'Inter', system-ui, sans-serif; color: var(--navy); }
@@ -427,3 +428,18 @@ body.split #toolbar { max-width: calc(50vw - 16px); }
   .g-settings { right: 10px; left: 10px; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+/* oversized-box icons (trash, chart, image…) are centred and allowed to overflow their button */
+.selbar button, .dg-btn { display: inline-flex; align-items: center; justify-content: center; }
+.selbar .ic, .dg-btn .ic { flex: none; max-width: none; overflow: visible; }
+
+/* More dialog host: centred card over a dimmed scrim */
+#dialog { position: absolute; inset: 0; z-index: 80; display: none; place-items: center; padding: 16px; }
+#dialog.open { display: grid; }
+#dialog .dg-scrim { position: absolute; inset: 0; z-index: 0; }
+#dialog .dg { position: relative; z-index: 1; max-height: calc(100% - 32px); background: rgba(255, 255, 255, .96); }
+.dg-sec { margin: 0; } .dg-sec h3 { margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--mute); }
+.dg-sec .pop-lab { padding: 8px 0 4px; } .dg-sec .swatches.flow { padding: 6px 0; }
+
+/* elements injected into the pointer-transparent layers must still take clicks */
+.selbar, .wb-text, .inl, .cp-pop { pointer-events: auto; }
