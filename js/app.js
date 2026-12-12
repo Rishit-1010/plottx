@@ -79,8 +79,8 @@
   A.init = function () {
     PX.wb.init(); PX.graph.init(); PX.resistor.init();
     // menu icons and wiring
-    $$('[data-icon]').forEach((e) => { e.innerHTML = PX.icon(e.dataset.icon, 20); });
-    $('#menu-close').innerHTML = PX.icon('panel', 20);
+    $$('[data-icon]').forEach((e) => { e.innerHTML = PX.icon(e.dataset.icon, +e.dataset.size || 24); });
+    $('#menu-close').innerHTML = PX.icon('panel', 40);
     $$('#menu [data-ws]').forEach((b) => b.addEventListener('click', () => A.setWorkspace(b.dataset.ws)));
     $('#act-png').onclick = () => { closeMenu(); exportPNG(); };
     $('#act-save').onclick = () => { closeMenu(); saveFile(); };

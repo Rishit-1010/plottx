@@ -130,22 +130,27 @@
   WB.resize = resize;
 
   /* ======================= toolbar ======================= */
+  /* Item centres (px from the toolbar's left edge) measured from the design frames.
+     The bar is 870 wide and each item is positioned by its centre, so nothing drifts. */
+  const TB_X = { select: 42, move: 106, pen: 166, eraser: 226, geometry: 291, clear: 355, text: 417, more: 479, undo: 543, redo: 607, board: 693, add: 774, delete: 828 };
   function buildToolbar() {
     tbEl.innerHTML = '';
+    const track = h('div', { class: 'tb-track' });
     TOOL_LIST.forEach(([id, label]) => {
+      const x = TB_X[id] + 'px';
       if (id === 'board') {
-        tbEl.append(h('div', { class: 'tb-item tb-board', 'data-tool': 'board' },
-          h('div', { class: 'tb-boardrow' },
-            h('button', { class: 'tb-nav', 'aria-label': 'Previous board', html: PX.icon('chevL', 18), onclick: () => loadBoard(S.cur - 1) }),
-            h('span', { class: 'tb-count' }, '1/1'),
-            h('button', { class: 'tb-nav', 'aria-label': 'Next board', html: PX.icon('chevR', 18), onclick: () => loadBoard(S.cur + 1) })),
+        track.append(h('div', { class: 'tb-item tb-board', 'data-tool': 'board', style: { left: x } },
+          h('button', { class: 'tb-nav l', 'aria-label': 'Previous board', html: PX.icon('chevL', 40), onclick: () => loadBoard(S.cur - 1) }),
+          h('span', { class: 'tb-count' }, '1/1'),
+          h('button', { class: 'tb-nav r', 'aria-label': 'Next board', html: PX.icon('chevR', 40), onclick: () => loadBoard(S.cur + 1) }),
           h('span', { class: 'tb-lab' }, label)));
         return;
       }
-      tbEl.append(h('button', { class: 'tb-item', 'data-tool': id, type: 'button', title: label, onclick: () => clickTool(id) },
-        h('span', { class: 'tb-ic', html: PX.icon(id === 'add' ? 'plus' : id === 'delete' ? 'trash' : id, id === 'text' ? 26 : 24) }),
+      track.append(h('button', { class: 'tb-item', 'data-tool': id, type: 'button', title: label, style: { left: x }, onclick: () => clickTool(id) },
+        h('span', { class: 'tb-ic', html: PX.icon(id === 'add' ? 'plus' : id === 'delete' ? 'trash' : id, 40) }),
         h('span', { class: 'tb-lab' }, label)));
     });
+    tbEl.append(track);
   }
   /** One click selects; a second click on the active tool opens its popover. */
   function clickTool(id) {
@@ -180,32 +185,42 @@
   function openPopover(tool) {
     popTool = tool;
     pop.className = 'pop glass open pop-' + tool;
-    pop.innerHTML = '';
+    pop.innerHTML = ''; pop.style.width = ''; pop.style.height = '';
     const build = { pen: popPen, eraser: popEraser, select: popSelect, text: popText, geometry: popGeometry }[tool];
     build();
     placePopover(tool);
   }
+  /** Centre the popover on its tool button, 11px above the toolbar, with the notch under the tool. */
   function placePopover(tool) {
     const btn = $(`.tb-item[data-tool="${tool}"]`, tbEl), rr = root.getBoundingClientRect(), br = btn.getBoundingClientRect(), tr = tbEl.getBoundingClientRect();
-    const pw = pop.offsetWidth, ph = pop.offsetHeight, cx = br.left + br.width / 2 - rr.left;
+    const pw = pop.offsetWidth, cx = br.left + br.width / 2 - rr.left;
     const left = clamp(cx - pw / 2, 8, rr.width - pw - 8);
     pop.style.left = left + 'px';
-    pop.style.bottom = rr.bottom - tr.top + 12 + 'px';
-    pop.style.maxHeight = Math.max(200, tr.top - rr.top - 28) + 'px';
+    pop.style.bottom = rr.bottom - tr.top + 11 + 'px';
     pop.style.setProperty('--arrow', clamp(cx - left, 18, pw - 18) + 'px');
+    const room = tr.top - rr.top - 24;
+    if (pop.offsetHeight > room) pop.style.height = room + 'px';
   }
-  const closeBtn = () => h('button', { class: 'pop-x', 'aria-label': 'Close', html: PX.icon('close', 10), onclick: closePopover });
-  const popTitle = (t) => h('div', { class: 'pop-head' }, h('span', { class: 'pop-title' }, t), closeBtn());
-
-  /** colour swatches (check mark on the active colour, rainbow button opens the HSV picker) */
-  function swatches(list, get, set) {
-    const wrap = h('div', { class: 'swatches' });
+  /** place a child at an exact spot inside a popover: l/t = top-left, or cx/cy = centre (design px) */
+  const at = (el, o) => {
+    const st = el.style; st.position = 'absolute';
+    if (o.w != null) st.width = o.w + 'px'; if (o.h != null) st.height = o.h + 'px';
+    st.left = (o.cx != null ? o.cx - (o.w || 0) / 2 : o.l) + 'px';
+    st.top = (o.cy != null ? o.cy - (o.h || 0) / 2 : o.t) + 'px';
+    return el;
+  };
+  const lab = (text, o, cls) => at(h('div', { class: 'pl ' + (cls || '') }, text), o);
+  const closeBtn = (cx, cy) => at(h('button', { class: 'pop-x', 'aria-label': 'Close', html: PX.icon('close', 40), onclick: closePopover }), { cx: cx || 180, cy: cy || 20, w: 18, h: 18 });
+  /** colour swatches: ø20 dots, white tick on the active one, rainbow button opens the HSV picker */
+  function swatches(list, get, set, cols, o) {
+    const wrap = at(h('div', { class: 'swatches', style: { gridTemplateColumns: `repeat(${cols}, 20px)` } }), o);
     const paint = () => {
       wrap.innerHTML = '';
       list.forEach((c) => {
         const isCustom = c === 'custom', active = isCustom ? !list.includes(get()) : get() === c;
-        const b = h('button', { class: 'sw' + (isCustom ? ' sw-rainbow' : '') + (active ? ' on' : ''), type: 'button', 'aria-label': isCustom ? 'Custom colour' : c, style: isCustom ? (active ? { '--custom': get() } : {}) : { background: c } },
-          active ? h('span', { html: PX.icon('check', 12) }) : isCustom ? h('span', { class: 'plus' }, '+') : null);
+        const light = c === '#ffffff' || c === '#ffff00' || c === '#a8ff00';
+        const b = h('button', { class: 'sw' + (isCustom ? ' sw-rainbow' : '') + (c === '#ffffff' ? ' white' : '') + (active ? ' on' : ''), type: 'button', 'aria-label': isCustom ? 'Custom colour' : c, style: isCustom ? {} : { background: c } },
+          active ? h('span', { class: light ? 'tick dark' : 'tick', html: PX.icon('check', 12) }) : null);
         b.addEventListener('click', () => {
           if (isCustom) PX.colorPicker.open(b, get(), (v) => { set(v); paint(); });
           else { set(c); paint(); }
@@ -216,66 +231,92 @@
     paint();
     return wrap;
   }
-  function slider(min, max, val, on) {
-    const el = h('input', { type: 'range', min, max, value: val, class: 'rng' });
+  /** navy-filled range slider (thumb is a white dot) */
+  function slider(min, max, val, on, o, cls) {
+    const el = at(h('input', { type: 'range', min, max, value: val, class: 'rng ' + (cls || '') }), o);
     const fill = () => el.style.setProperty('--p', ((el.value - min) / (max - min)) * 100 + '%');
     el.addEventListener('input', () => { fill(); on(+el.value); });
     fill();
     return el;
   }
+  const sizeOf = (w, h_) => { pop.style.width = w + 'px'; pop.style.height = h_ ? h_ + 'px' : ''; };
+
+  /* Pen 200 x 170 */
   function popPen() {
-    pop.append(popTitle('COLOUR'), swatches(PEN_SWATCHES, () => S.pen.color, (c) => { S.pen.color = c; }), h('div', { class: 'pop-sub' }, 'SIZE'), slider(1, 28, S.pen.size, (v) => { S.pen.size = v; }));
+    sizeOf(200, 170);
+    pop.append(lab('COLOUR', { l: 21, t: 22 }), closeBtn(180, 20),
+      swatches(PEN_SWATCHES, () => S.pen.color, (c) => { S.pen.color = c; }, 5, { l: 25, t: 47 }),
+      lab('SIZE', { l: 21, t: 114 }),
+      slider(1, 28, S.pen.size, (v) => { S.pen.size = v; }, { l: 25, t: 137, w: 140, h: 20 }));
   }
+  /* Eraser 163 x 151 */
   function popEraser() {
-    const modes = h('div', { class: 'pop-col' });
-    const mk = (id, label, icon) => h('button', { class: 'pop-btn' + (S.eraser.mode === id ? ' on' : ''), type: 'button', onclick: () => { S.eraser.mode = id; $$('.pop-btn', pop).forEach((b) => b.classList.toggle('on', b.dataset.m === id)); redraw(); }, 'data-m': id }, h('span', { html: PX.icon(icon, 14) }), label);
-    pop.append(popTitle('ERASER'), mk('erase', 'Eraser', 'eraser'), h('div', { class: 'pop-sub small' }, 'SIZE'), slider(6, 80, S.eraser.size, (v) => { S.eraser.size = v; redraw(); }), mk('select', 'Select & Erase', 'lasso'));
+    sizeOf(163, 151);
+    const mk = (id, text, icon, top) => at(h('button', { class: 'ebtn' + (S.eraser.mode === id ? ' on' : ''), type: 'button', 'data-m': id,
+      onclick: () => { S.eraser.mode = id; $$('.ebtn', pop).forEach((b) => b.classList.toggle('on', b.dataset.m === id)); redraw(); } },
+      h('span', { html: PX.icon(icon, 18) }), text), { l: 20, t: top, w: 124, h: 30 });
+    pop.append(lab('ERASER', { l: 20, t: 17 }, 'sm'), closeBtn(144, 20),
+      mk('erase', 'Eraser', 'eraserMini', 42),
+      lab('SIZE', { l: 28, t: 76 }, 'xs'),
+      slider(6, 80, S.eraser.size, (v) => { S.eraser.size = v; redraw(); }, { l: 28, t: 82, w: 108, h: 16 }, 'small'),
+      mk('select', 'Select & Erase', 'lasso', 108));
   }
+  /* Select 200 wide (no frame in the design; follows the Pen popover's styling) */
   function popSelect() {
-    const mk = (id, label, icon) => h('button', { class: 'pop-btn' + (S.select.mode === id ? ' on' : ''), type: 'button', 'data-m': id, onclick: () => { S.select.mode = id; $$('.pop-btn', pop).forEach((b) => b.classList.toggle('on', b.dataset.m === id)); } }, h('span', { html: PX.icon(icon, 14) }), label);
-    pop.append(popTitle('SELECT'), mk('lasso', 'Lasso', 'lasso'), mk('rect', 'Marquee', 'marquee'),
-      h('div', { class: 'pop-note' }, 'Drag to select. Move, duplicate or delete with the bar that appears.'));
+    sizeOf(200, 150);
+    const mk = (id, text, icon, top) => at(h('button', { class: 'ebtn' + (S.select.mode === id ? ' on' : ''), type: 'button', 'data-m': id,
+      onclick: () => { S.select.mode = id; $$('.ebtn', pop).forEach((b) => b.classList.toggle('on', b.dataset.m === id)); } },
+      h('span', { html: PX.icon(icon, 18) }), text), { l: 25, t: top, w: 150, h: 30 });
+    pop.append(lab('SELECT', { l: 21, t: 22 }), closeBtn(180, 20), mk('lasso', 'Lasso', 'lasso', 47), mk('rect', 'Marquee', 'marquee', 87),
+      lab('Drag to select, then move or delete.', { l: 21, t: 124 }, 'xs note'));
   }
+  /* Text 300 x 299 */
   function popText() {
+    sizeOf(300, 299);
     const T = S.text;
-    const font = h('select', { class: 'sel', 'aria-label': 'Font' }, FONTS.map((f) => h('option', { value: f, selected: f === T.font }, f)));
+    const font = at(h('select', { class: 'sel', 'aria-label': 'Font' }, FONTS.map((f) => h('option', { value: f, selected: f === T.font }, f))), { l: 25, t: 67, w: 160, h: 30 });
     font.onchange = () => { T.font = font.value; applyTextStyle(); };
-    const size = h('input', { type: 'number', min: 4, max: 120, value: T.size, class: 'num', 'aria-label': 'Size' });
+    const size = at(h('input', { type: 'number', min: 4, max: 120, value: T.size, class: 'num', 'aria-label': 'Size' }), { l: 220, t: 67, w: 40, h: 30 });
     size.oninput = () => { T.size = clamp(+size.value || 10, 4, 120); applyTextStyle(); };
-    const tog = (k, icon, label) => { const b = h('button', { class: 'tg' + (T[k] ? ' on' : ''), type: 'button', title: label, html: PX.icon(icon, 18), onclick: () => { T[k] = !T[k]; b.classList.toggle('on', T[k]); applyTextStyle(); } }); return b; };
-    const al = (k, icon) => { const b = h('button', { class: 'tg al' + (T.align === k ? ' on' : ''), type: 'button', 'data-a': k, title: 'Align ' + k, html: PX.icon(icon, 18), onclick: () => { T.align = k; $$('.al', pop).forEach((x) => x.classList.toggle('on', x.dataset.a === k)); applyTextStyle(); } }); return b; };
-    pop.append(popTitle('TEXT'),
-      h('div', { class: 'pop-lab' }, 'Font'), h('div', { class: 'row' }, font, h('label', { class: 'sz' }, 'Size:', size)),
-      h('div', { class: 'pop-lab' }, 'Colour'), swatches(SHAPE_SWATCHES, () => T.color, (c) => { T.color = c; applyTextStyle(); }),
-      h('div', { class: 'pop-lab' }, 'Styling'), h('div', { class: 'row tgs' }, tog('b', 'bold', 'Bold'), tog('i', 'italic', 'Italic'), tog('u', 'underline', 'Underline'), tog('s', 'strike', 'Strikethrough'), tog('sh', 'shadow', 'Shadow')),
-      h('div', { class: 'pop-lab' }, 'Alignment'), h('div', { class: 'row tgs' }, al('left', 'alignL'), al('center', 'alignC'), al('right', 'alignR'), al('justify', 'alignJ')));
+    const spin = (d, top, icon) => at(h('button', { class: 'spin', 'aria-label': d > 0 ? 'Increase size' : 'Decrease size', html: PX.icon(icon, 8), onclick: () => { size.value = clamp((+size.value || 10) + d, 4, 120); size.oninput(); } }), { l: 247, t: top, w: 12, h: 10 });
+    const tog = (k, icon, label, cx) => { const b = at(h('button', { class: 'tg' + (T[k] ? ' on' : ''), type: 'button', title: label, html: PX.icon(icon, 40), onclick: () => { T[k] = !T[k]; b.classList.toggle('on', T[k]); applyTextStyle(); } }), { cx, cy: 202, w: 40, h: 28 }); return b; };
+    const al = (k, icon, cx) => at(h('button', { class: 'tg al' + (T.align === k ? ' on' : ''), type: 'button', 'data-a': k, title: 'Align ' + k, html: PX.icon(icon, 12),
+      onclick: () => { T.align = k; $$('.al', pop).forEach((x) => x.classList.toggle('on', x.dataset.a === k)); applyTextStyle(); } }), { cx, cy: 267, w: 50, h: 28 });
+    pop.append(lab('TEXT', { l: 16, t: 17 }, 'ttl'), closeBtn(280, 20),
+      lab('Font', { l: 25, t: 41 }, 'md'), font, lab('Size:', { l: 195, t: 74 }, 'sm2'), size, spin(1, 72, 'spinUp'), spin(-1, 82, 'spinDown'),
+      lab('Colour', { l: 25, t: 106 }, 'md'), swatches(SHAPE_SWATCHES, () => T.color, (c) => { T.color = c; applyTextStyle(); }, 9, { l: 25, t: 132 }),
+      lab('Styling', { l: 25, t: 161 }, 'md'),
+      tog('b', 'bold', 'Bold', 45), tog('i', 'italic', 'Italic', 95), tog('u', 'underline', 'Underline', 145), tog('s', 'strike', 'Strikethrough', 195), tog('sh', 'shadow', 'Shadow', 245),
+      lab('Alignment', { l: 25, t: 226 }, 'md'),
+      al('left', 'alignL', 50), al('center', 'alignC', 110), al('right', 'alignR', 170), al('justify', 'alignJ', 230));
   }
+  /* Geometry 300 wide: grey header band (70) with title + tabs, white body */
   function popGeometry() {
     const G = S.geo;
-    const tabs = h('div', { class: 'gtabs' },
-      ['shapes', 'tools', 'instruments'].map((t) => h('button', { class: 'gtab' + (G.tab === t ? ' on' : ''), type: 'button', onclick: () => { G.tab = t; geo.setTool(t === 'tools' ? geo.tool : 'move'); openPopover('geometry'); } }, t[0].toUpperCase() + t.slice(1))));
-    pop.append(h('div', { class: 'gh' }, h('span', { class: 'pop-title' }, 'GEOMETRY'), closeBtn()), tabs);
+    pop.style.width = '300px';
+    pop.style.height = G.tab === 'tools' ? '520px' : '299px';
+    const head = h('div', { class: 'gh' }, lab('GEOMETRY', { l: 16, t: 17 }, 'ttl'), closeBtn(280, 20),
+      h('div', { class: 'gtabs' }, ['shapes', 'tools', 'instruments'].map((t) => h('button', { class: 'gtab' + (G.tab === t ? ' on' : ''), type: 'button',
+        onclick: () => { G.tab = t; geo.setTool(t === 'tools' ? geo.tool : 'move'); openPopover('geometry'); } }, t[0].toUpperCase() + t.slice(1)))));
     const body = h('div', { class: 'gbody' });
-    pop.append(body);
+    pop.append(head, body);
     if (G.tab === 'shapes') {
-      body.append(h('div', { class: 'pop-lab caps' }, 'COLOUR'), swatches(SHAPE_SWATCHES, () => G.color, (c) => { G.color = c; }), h('div', { class: 'pop-lab caps' }, 'SHAPE'));
-      const grid = h('div', { class: 'shape-grid' });
-      D.SHAPES.forEach((k) => grid.append(h('button', { class: 'shp' + (G.shape === k ? ' on' : ''), type: 'button', title: D.SHAPE_NAMES[k], 'data-k': k, html: D.shapeIcon(k), onclick: () => { G.shape = k; $$('.shp', grid).forEach((b) => b.classList.toggle('on', b.dataset.k === k)); } })));
+      body.append(lab('COLOUR', { l: 17, t: 12 }, 'sm'), swatches(SHAPE_SWATCHES, () => G.color, (c) => { G.color = c; }, 9, { l: 20, t: 36 }), lab('SHAPE', { l: 17, t: 68 }, 'sm'));
+      const grid = at(h('div', { class: 'shape-grid' }), { l: 15, t: 93 });
+      D.SHAPES.forEach((k) => grid.append(h('button', { class: 'shp' + (G.shape === k ? ' on' : ''), type: 'button', title: D.SHAPE_NAMES[k], 'data-k': k, html: D.shapeIcon(k),
+        onclick: () => { G.shape = k; $$('.shp', grid).forEach((b) => b.classList.toggle('on', b.dataset.k === k)); } })));
       for (let i = D.SHAPES.length; i < 21; i++) grid.append(h('span', { class: 'shp empty' }));
       body.append(grid);
-      pop.style.width = '';
     } else if (G.tab === 'tools') {
+      body.classList.add('scroll');
       const list = h('div', { class: 'tl' });
       body.append(list);
       PX.Geo.buildToolList(list, geo, () => { G.tab = 'tools'; });
       WB._toolList = list;
     } else {
       body.append(h('div', { class: 'inst-row' }, [['ruler', 'Ruler'], ['compass', 'Compass'], ['protractor', 'Protractor']].map(([id, label]) =>
-        h('button', { class: 'inst', type: 'button', onclick: () => addInstrument(id) }, h('span', { html: PX.icon(id, 34) }), h('span', null, label)))),
-      h('div', { class: 'pop-note' }, 'Tap to insert. Drag to move, use the round handle to rotate. Pen strokes and lines snap to the edges.'));
+        h('button', { class: 'inst', type: 'button', onclick: () => addInstrument(id) }, h('span', { html: PX.icon(id, 34) }), h('span', null, label)))));
     }
-    pop.style.width = G.tab === 'tools' ? '363px' : '';
-    pop.classList.toggle('wide', G.tab === 'tools');
   }
   function syncGeoList() { if (WB._toolList && WB._toolList.sync) WB._toolList.sync(); }
 
@@ -857,7 +898,7 @@
 
     dlg.append(h('div', { class: 'dg-scrim', onclick: close }),
       h('div', { class: 'dg glass', role: 'dialog', 'aria-label': 'More' },
-        h('div', { class: 'pop-head' }, h('span', { class: 'pop-title' }, 'MORE'), h('button', { class: 'pop-x', 'aria-label': 'Close', html: PX.icon('close', 10), onclick: close })),
+        h('div', { class: 'pop-head' }, h('span', { class: 'pop-title' }, 'MORE'), h('button', { class: 'pop-x', 'aria-label': 'Close', html: PX.icon('close', 18), onclick: close })),
         section('Backdrop', h('div', { class: 'pop-lab' }, 'Colour'), colorRow, h('div', { class: 'pop-lab' }, 'Pattern'), pats, h('div', { class: 'pop-lab' }, 'Images'), presets, h('div', { class: 'dg-row' }, up, clearImg)),
         section('Split-screen', split),
         section('Smart tools', toggle('Smart ink', 'ink', 'Hold at the end of a stroke to snap lines, circles and polygons'), toggle('Stroke smoothing', 'smooth'), toggle('Snap to grid', 'grid', 'Shapes snap to a 20 px grid'), toggle('Alignment guides', 'guides', 'Magnetic guides while moving a selection')),

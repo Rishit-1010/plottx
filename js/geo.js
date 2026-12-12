@@ -986,7 +986,7 @@
       const grid = PX.h('div', { class: 'tl-grid' });
       items.forEach(([id, label]) => {
         const b = PX.h('button', { class: 'tl-item', 'data-tool': id, type: 'button', onclick: () => { geo.setTool(id); sync(); onPick && onPick(id); } },
-          PX.h('span', { class: 'tl-ic', html: PX.icon(id, 36, 'geo') }), PX.h('span', { class: 'tl-lab', html: label }));
+          PX.h('span', { class: 'tl-ic', html: PX.icon(id, 22, 'geo') }), PX.h('span', { class: 'tl-lab', html: label }));
         buttons.push(b); grid.append(b);
       });
       container.append(grid);

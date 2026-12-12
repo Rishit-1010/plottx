@@ -7,7 +7,7 @@
 <meta name="claude:search" content="PLOTTX is a browser-based study tool with three workspaces: a smart whiteboard with geometry instruments, a graph calculator with algebra, sliders and geometry tools, and a resistor colour-code calculator. Navy and white glass interface in Quicksand type. Similar to GeoGebra, Desmos and a digital whiteboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Orbitron:wght@500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Orbitron:wght@500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Figtree:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,900;1,900&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -16,13 +16,13 @@
 <aside id="menu" class="glass" aria-hidden="true" aria-label="Main menu">
   <div class="m-head"><span class="logo">PLOTT<i>X</i></span><button id="menu-close" type="button" aria-label="Close menu"></button></div>
   <div class="m-sec">Workspaces</div>
-  <button class="m-item" data-ws="whiteboard" type="button"><span class="m-ic" data-icon="pencil"></span><span class="m-tx"><b>Whiteboard</b><small>Draw, write &amp; construct</small></span></button>
-  <button class="m-item" data-ws="graph" type="button"><span class="m-ic" data-icon="chart"></span><span class="m-tx"><b>Graph Calculator</b><small>Plot, solve &amp; explore</small></span></button>
-  <button class="m-item" data-ws="resistor" type="button"><span class="m-ic" data-icon="omega"></span><span class="m-tx"><b>Resistance Calculator</b><small>Pick, calculate &amp; check</small></span></button>
+  <button class="m-item" data-ws="whiteboard" type="button"><span class="m-ic" data-icon="pencil" data-size="38"></span><span class="m-tx"><b>Whiteboard</b><small>Draw, write &amp; construct</small></span></button>
+  <button class="m-item" data-ws="graph" type="button"><span class="m-ic" data-icon="chart" data-size="38"></span><span class="m-tx"><b>Graph Calculator</b><small>Plot, solve &amp; explore</small></span></button>
+  <button class="m-item" data-ws="resistor" type="button"><span class="m-ic" data-icon="omega" data-size="38"></span><span class="m-tx"><b>Resistance Calculator</b><small>Pick, calculate &amp; check</small></span></button>
   <div class="m-sec">Board</div>
-  <button class="m-item plain" id="act-png" type="button"><span class="m-ic" data-icon="image"></span><span class="m-tx"><b>Export as PNG</b><small>Save the board as an image</small></span></button>
-  <button class="m-item plain" id="act-save" type="button"><span class="m-ic" data-icon="download"></span><span class="m-tx"><b>Save board file</b><small>Download all boards (.json)</small></span></button>
-  <button class="m-item plain" id="act-open" type="button"><span class="m-ic" data-icon="folder"></span><span class="m-tx"><b>Open board file</b><small>Load a saved board</small></span></button>
+  <button class="m-item plain" id="act-png" type="button"><span class="m-ic" data-icon="image" data-size="38"></span><span class="m-tx"><b>Export as PNG</b><small>Save the board as an image</small></span></button>
+  <button class="m-item plain" id="act-save" type="button"><span class="m-ic" data-icon="download" data-size="38"></span><span class="m-tx"><b>Save board file</b><small>Download all boards (.json)</small></span></button>
+  <button class="m-item plain" id="act-open" type="button"><span class="m-ic" data-icon="folder" data-size="38"></span><span class="m-tx"><b>Open board file</b><small>Load a saved board</small></span></button>
 </aside>
 
 <main id="app">
@@ -30,7 +30,7 @@
   <section id="ws-whiteboard" class="ws">
     <canvas id="wb-canvas"></canvas>
     <div id="wb-layer"></div>
-    <button class="wb-menu glass" type="button" aria-label="Open menu" data-open-menu data-icon="panel"></button>
+    <button class="wb-menu" type="button" aria-label="Open menu" data-open-menu data-icon="panel" data-size="44"></button>
     <div id="geo-hint" class="hint"></div>
     <div id="toolbar" class="glass" role="toolbar" aria-label="Whiteboard tools"></div>
     <div id="popover" class="pop glass" role="dialog"></div>
@@ -40,14 +40,14 @@
   <!-- ============ Graph Calculator ============ -->
   <section id="ws-graph" class="ws" hidden>
     <nav class="g-rail" aria-label="Graph sections">
-      <button class="rb" type="button" aria-label="Open menu" data-open-menu data-icon="panel"></button>
-      <button class="rb on" type="button" data-gtab="algebra" aria-label="Algebra"><span data-icon="calc"></span><small>Algebra</small></button>
-      <button class="rb" type="button" data-gtab="tools" aria-label="Tools"><span data-icon="tools"></span><small>Tools</small></button>
+      <button class="rb menu" type="button" aria-label="Open menu" data-open-menu data-icon="panel" data-size="44"></button>
+      <button class="rb on" type="button" data-gtab="algebra" aria-label="Algebra"><span data-icon="calc" data-size="56"></span><small>Algebra</small></button>
+      <button class="rb" type="button" data-gtab="tools" aria-label="Tools"><span data-icon="tools" data-size="56"></span><small>Tools</small></button>
     </nav>
     <div class="g-panel">
       <div class="g-head">
-        <button id="g-add" class="sq" type="button" aria-label="Add expression" data-icon="plus"></button>
-        <button id="g-collapse" class="sq" type="button" aria-label="Collapse panel" data-icon="chevL"></button>
+        <button id="g-add" class="sq plus" type="button" aria-label="Add expression" data-icon="gPlus" data-size="64"></button>
+        <button id="g-collapse" class="sq coll" type="button" aria-label="Collapse panel" data-icon="gCollapse" data-size="70"></button>
       </div>
       <div class="g-scroll">
         <div id="g-rows"></div>
@@ -59,16 +59,17 @@
       <div id="g-layer"></div>
       <div id="g-tip" class="g-tip"></div>
       <div id="g-hint" class="hint"></div>
-      <button id="g-gear" class="cb glass top" type="button" aria-label="Graph settings" data-icon="gear"></button>
-      <div class="g-ctl">
-        <button id="g-undo" class="cb glass" type="button" aria-label="Undo" data-icon="undo"></button>
-        <button id="g-redo" class="cb glass" type="button" aria-label="Redo" data-icon="redo"></button>
-        <button id="g-home" class="cb glass" type="button" aria-label="Reset view" data-icon="home"></button>
-        <button id="g-zin" class="cb glass" type="button" aria-label="Zoom in" data-icon="zoomIn"></button>
-        <button id="g-zout" class="cb glass" type="button" aria-label="Zoom out" data-icon="zoomOut"></button>
-        <button id="g-full" class="cb glass" type="button" aria-label="Full screen" data-icon="full"></button>
-      </div>
       <div id="g-keypad" class="glass"></div>
+    </div>
+    <!-- round controls sit on the workspace itself so they can live in the rail on phones -->
+    <button id="g-gear" class="cb gear" type="button" aria-label="Graph settings" data-icon="gear" data-size="56"></button>
+    <div class="g-ctl">
+      <button id="g-undo" class="cb" type="button" aria-label="Undo" data-icon="gUndo" data-size="64"></button>
+      <button id="g-redo" class="cb" type="button" aria-label="Redo" data-icon="gRedo" data-size="64"></button>
+      <button id="g-home" class="cb" type="button" aria-label="Reset view" data-icon="home" data-size="64"></button>
+      <button id="g-zin" class="cb" type="button" aria-label="Zoom in" data-icon="zoomIn" data-size="64"></button>
+      <button id="g-zout" class="cb" type="button" aria-label="Zoom out" data-icon="zoomOut" data-size="64"></button>
+      <button id="g-full" class="cb" type="button" aria-label="Full screen" data-icon="full" data-size="64"></button>
     </div>
   </section>
 

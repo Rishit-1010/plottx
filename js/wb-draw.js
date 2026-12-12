@@ -100,20 +100,8 @@
     return [];
   };
 
-  /** Small SVG preview for the shape grid (uses the same geometry as the canvas). */
-  D.shapeIcon = function (kind) {
-    const s = 16, pad = 1.5;
-    const it = kind === 'line' || kind === 'dline' || kind === 'arrow' || kind === 'darrow'
-      ? (kind.endsWith('arrow') ? { x1: pad + 1, y1: s - pad - 1, x2: s - pad, y2: pad + 1 } : { x1: pad + 1, y1: s - pad - 1, x2: s - pad - 1, y2: pad + 1 })
-      : { x1: pad, y1: pad, x2: s - pad, y2: s - pad };
-    let body = '';
-    D.geom(kind, it).forEach((g) => {
-      const d = g.pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('') + (g.close ? 'Z' : '');
-      body += `<path d="${d}" ${g.dash ? 'stroke-dasharray="1.6 1.6"' : ''}/>`;
-      if (g.arrow) { const [a, b] = g.pts, ang = Math.atan2(b[1] - a[1], b[0] - a[0]); const h = 4; body += `<path d="M${b[0] - h * Math.cos(ang - 0.5)} ${b[1] - h * Math.sin(ang - 0.5)}L${b[0]} ${b[1]}L${b[0] - h * Math.cos(ang + 0.5)} ${b[1] - h * Math.sin(ang + 0.5)}"/>`; }
-    });
-    return `<svg viewBox="0 0 ${s} ${s}" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
-  };
+  /** Shape-grid icon: hand-drawn vectors from icons.js (36-unit box, 1 unit = 1 design pt). */
+  D.shapeIcon = function (kind) { return PX.icon(kind, 36, 'shape'); };
 
   /* ======================= text measuring ======================= */
   const mctx = document.createElement('canvas').getContext('2d');

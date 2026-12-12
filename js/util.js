@@ -90,12 +90,12 @@
     close() { if (this.el) { this.el.remove(); this.el = null; document.removeEventListener('pointerdown', this._out, true); } },
     open(anchor, hex, onChange) {
       this.close();
-      const SIZE = 208;
+      const SIZE = 94;
       const hsv = PX.hex2hsv(hex || '#0b6bff');
       let hue = hsv.h, val = hsv.v || 1;
       const cv = PX.h('canvas', { width: SIZE * 2, height: SIZE * 2, class: 'cp-canvas' });
       const thumb = PX.h('div', { class: 'cp-thumb' });
-      const box = PX.h('div', { class: 'cp-pop glass' }, PX.h('div', { class: 'cp-square' }, cv, thumb));
+      const box = PX.h('div', { class: 'cp-pop' }, PX.h('div', { class: 'cp-square' }, cv, thumb));
       const g = cv.getContext('2d');
       // Paint hue gradient left→right, then a transparent→black wash top→bottom.
       const hg = g.createLinearGradient(0, 0, cv.width, 0);
@@ -107,7 +107,7 @@
       const place = () => {
         thumb.style.left = (hue / 360) * SIZE + 'px';
         thumb.style.top = (1 - val) * SIZE + 'px';
-        thumb.style.background = PX.hsv2hex(hue, 1, val);
+        thumb.style.background = 'transparent';
       };
       const pick = (e) => {
         const r = cv.getBoundingClientRect();
@@ -119,7 +119,7 @@
       cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); pick(e); cv.onpointermove = pick; });
       cv.addEventListener('pointerup', () => { cv.onpointermove = null; });
       document.body.append(box);
-      const a = anchor.getBoundingClientRect(), bw = SIZE + 24, bh = SIZE + 24;
+      const a = anchor.getBoundingClientRect(), bw = SIZE, bh = SIZE;
       box.style.left = PX.clamp(a.left + a.width / 2 - bw / 2, 8, innerWidth - bw - 8) + 'px';
       box.style.top = PX.clamp(a.top - bh - 10, 8, innerHeight - bh - 8) + 'px';
       place();
