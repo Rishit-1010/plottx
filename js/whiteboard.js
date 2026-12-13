@@ -131,8 +131,9 @@
 
   /* ======================= toolbar ======================= */
   /* Item centres (px from the toolbar's left edge) measured from the design frames.
-     The bar is 870 wide and each item is positioned by its centre, so nothing drifts. */
-  const TB_X = { select: 42, move: 106, pen: 166, eraser: 226, geometry: 291, clear: 355, text: 417, more: 479, undo: 543, redo: 607, board: 693, add: 774, delete: 828 };
+     The bar is 760 wide and each item is positioned by its centre, so nothing drifts. */
+  // tight 52px pitch (was ~62px); the board switcher (100 wide) and Add/Delete follow
+  const TB_X = { select: 32, move: 84, pen: 136, eraser: 188, geometry: 240, clear: 292, text: 344, more: 396, undo: 448, redo: 500, board: 592, add: 673, delete: 725 };
   function buildToolbar() {
     tbEl.innerHTML = '';
     const track = h('div', { class: 'tb-track' });
