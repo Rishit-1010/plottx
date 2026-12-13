@@ -232,7 +232,7 @@
     if (ay >= -2 && ay <= H + 2) { g.moveTo(0, ay); g.lineTo(W, ay); }
     g.stroke();
     if (G.set.nums) {
-      g.fillStyle = '#000'; g.font = '500 15px Orbitron, "Quicksand", monospace';
+      g.fillStyle = '#000'; g.font = '600 14px Quicksand, sans-serif'; // axis digits: plain Quicksand (was Orbitron)
       const axisY = clamp(ay, 6, H - 22), axisX = clamp(ax, 40, W - 8);
       g.textBaseline = 'top'; g.textAlign = 'right';
       for (let x = Math.ceil(xmin / step) * step; x <= xmax; x += step) { const px = sx(x); if (px < 24 || px > W - 4) continue; g.fillText(tick(x, step), px - 4, axisY + 4); }
